@@ -755,7 +755,7 @@
   function weldsHtml(w, nghi, noiDinh, sz) {
     var a = String(w || '').split(',').filter(Boolean), cnt = {}, chips = '', szm = {}, di = 0, dk = 0;
     String(sz || '').split(',').filter(Boolean).forEach(function (p) { var i = p.indexOf(':'); szm[p.slice(0, i)] = parseFloat(p.slice(i + 1)); });
-    if (!a.length) return '<span class="lastTouch" style="color:var(--ink)">Mối hàn: <b>không có mối hàn trên bản vẽ spool này</b></span>';
+    if (!a.length) return '<span class="lastTouch" style="color:var(--ink)">Mối hàn: <b>Giao rời, không có mối hàn (chi tiết đơn lẻ / mặt bích / ống giao rời), không tính D-inch</b></span>';
     a.forEach(function (x) { var q = x.slice(-1) === '!'; if (q) x = x.slice(0, -1); var t = x.slice(-1), n = x.slice(0, -1); cnt[t] = (cnt[t] || 0) + 1; var s = szm[n], sl = ''; if ((t === 'S' || t === 'K') && s === s && s != null) { if (t === 'S') di += s; else dk += s; sl = '<i class="wsz">' + s + '"</i>'; } chips += '<span class="wchip' + (q ? ' wq' : '') + '">' + weldSvg(t, n) + sl + (q ? '<b class="wqm">?</b>' : '') + '</span>'; });
     var sum = ['S', 'F', 'K', 'T', 'B'].filter(function (t) { return cnt[t]; }).map(function (t) { return cnt[t] + ' ' + WELD_NAME[t]; }).join(' · ');
     return '<span class="lastTouch" style="color:var(--ink)">Mối hàn (' + a.length + '): <b>' + esc(sum) + '</b></span>' + (sz ? '<span class="lastTouch" style="color:var(--ink)">D-inch: <b>' + +(di + dk * 0.5).toFixed(2) + '</b> <span style="color:var(--mute)">(hàn xưởng ' + +di.toFixed(2) + ' + đính ' + +dk.toFixed(2) + ' × 0,5; size ghi dưới mỗi mối, đơn vị inch)</span></span>' : '') + '<span class="lastTouch wrow">' + chips + '</span>' +
