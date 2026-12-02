@@ -37,6 +37,10 @@
   input[type=text] { width:100%; font:inherit; padding:10px; border:1px solid var(--line); border-radius:8px; }
   .inputWrap { position:relative; }
   .inputWrap input[type=text] { padding-right:34px; }
+  .inputWrap .micBtn { position:absolute; right:36px; top:50%; transform:translateY(-50%); width:30px; height:30px; border-radius:50%; background:#e6eaef; border:0; padding:0; font-size:16px; line-height:1; cursor:pointer; }
+  .inputWrap .micBtn.on { background:#d93025; color:#fff; animation:micp 1s infinite; }
+  @keyframes micp { 50% { opacity:.55; } }
+  .inputWrap.hasMic input[type=text] { padding-right:70px; }
   .inputWrap .clearBtn { position:absolute; right:6px; top:50%; transform:translateY(-50%); width:24px; height:24px; border-radius:50%; background:#e6eaef; color:var(--mute); border:0; padding:0; font-size:14px; line-height:1; display:none; align-items:center; justify-content:center; cursor:pointer; }
   .inputWrap .clearBtn.show { display:flex; }
   .row { display:flex; gap:10px; }
@@ -155,7 +159,7 @@
   <div class="card">
     <h3>1. Nhập / quét mã chi tiết</h3>
     <label for="codeInput">Chỉ cần nhập số và chữ liền nhau theo đúng thứ tự (không cần gõ dấu "-" hay "SP"), hệ thống sẽ tự chèn: 3 số – 1/2/3 chữ – 5 số – 2 số – rồi tự ghép "-SP" + 2 số cuối</label>
-    <div class="inputWrap">
+    <div class="inputWrap hasMic">
       <input type="text" id="codeInput" placeholder="VD: 123ABC310010501" autocapitalize="characters">
       <button class="clearBtn" id="btnClear" type="button" title="Xóa nội dung">✕</button>
     </div>
@@ -179,7 +183,7 @@
   <div class="card ifCard" id="infoFindCard" hidden>
     <h3>🔎 Tra thông tin theo mô tả (khi mã bị mờ / không đầy đủ)</h3>
     <label for="ifInput">Nhập các từ khóa cách nhau bằng dấu cách, ví dụ: <i>3" 2 mặt bích 210-DI</i> hoặc <i>cút 90 4" inox</i>. Mọi từ khóa đều phải khớp. Tổng chiều dài ghi số, ví dụ <i>3" 2 mặt bích 630</i> (tìm theo kích thước trên bản vẽ, sai số khoảng ±2%). Mã bị mờ có thể dùng ? (1 ký tự) hoặc * (nhiều ký tự), ví dụ <i>210-DI-380??-71</i>.</label>
-    <div class="inputWrap">
+    <div class="inputWrap hasMic">
       <input type="text" id="ifInput" placeholder='VD: 3" 2 mặt bích 210-DI' autocapitalize="off">
       <button class="clearBtn" id="ifClear" type="button" title="Xóa nội dung">✕</button>
     </div>
@@ -694,6 +698,35 @@
     codeInput.focus();
   };
  
+  /* ---- Nhập bằng giọng nói (Web Speech API, tiếng Việt). Nút 🎤 cạnh ô nhập; trình duyệt không hỗ trợ thì ẩn nút (dùng micro trên bàn phím điện thoại). ---- */
+  (function () {
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    var DIG = { khong: '0', mot: '1', hai: '2', ba: '3', bon: '4', tu: '4', nam: '5', lam: '5', sau: '6', bay: '7', tam: '8', chin: '9', zero: '0', one: '1', two: '2', three: '3', four: '4', five: '5', six: '6', seven: '7', eight: '8', nine: '9' };
+    function viNorm(t) { return String(t || '').toLowerCase().replace(/đ/g, 'd').normalize('NFD').replace(/[̀-ͯ]/g, ''); }
+    // lời nói -> mã: đổi từ chỉ số (không, một, hai…) thành chữ số, bỏ dấu cách/gạch/“SP”, viết hoa
+    window.voiceToCode = function (txt) {
+      return viNorm(txt).split(/[\s,.\-_]+/).map(function (w) { return DIG[w] !== undefined ? DIG[w] : w; }).join('').replace(/[^a-z0-9]/g, '').toUpperCase();
+    };
+    function attach(inp, onResult) {
+      var wrap = inp.parentNode, btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'micBtn'; btn.textContent = '🎤'; btn.title = 'Nhập bằng giọng nói';
+      if (!SR) { btn.style.display = 'none'; wrap.classList.remove('hasMic'); wrap.appendChild(btn); return; }
+      wrap.appendChild(btn);
+      var rec = null;
+      btn.onclick = function () {
+        if (rec) { try { rec.stop(); } catch (e) {} return; }
+        rec = new SR(); rec.lang = 'vi-VN'; rec.interimResults = false; rec.maxAlternatives = 3; rec.continuous = false;
+        rec.onstart = function () { btn.classList.add('on'); };
+        rec.onresult = function (ev) { var alts = ev.results[0], t = alts[0].transcript; onResult(t, alts); };
+        rec.onerror = function (ev) { var m = ev.error === 'not-allowed' ? 'Chưa cấp quyền micro cho trình duyệt.' : ev.error === 'no-speech' ? 'Không nghe thấy tiếng nói, thử lại.' : ''; if (m) alert(m); };
+        rec.onend = function () { btn.classList.remove('on'); rec = null; };
+        try { rec.start(); } catch (e) { rec = null; }
+      };
+    }
+    attach(codeInput, function (t) { codeInput.value = window.voiceToCode(t); codeInput.dispatchEvent(new Event('input')); });
+    attach(document.getElementById('ifInput'), function (t) { var i = document.getElementById('ifInput'); i.value = t.replace(/[.。]$/, ''); i.dispatchEvent(new Event('input')); document.getElementById('ifGo').click(); });
+  })();
+
   function buildStageList() {
     stageList.innerHTML = '';
     STAGES.forEach(function (name, i) {
