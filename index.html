@@ -52,6 +52,8 @@
   .detailBox { background:#eef3f8; border-radius:8px; padding:10px 12px; font-size:14px; margin-bottom:10px; }
   .detailBox b { color:var(--pri); }
   .detailBox .lastTouch.wrow { display:flex; flex-wrap:wrap; gap:6px 8px; align-items:flex-start; }
+  .sgBox { margin-top:6px; font-size:13px; color:var(--ink); }
+  .sgBtn { margin:3px 4px 0 0; padding:6px 9px; border:1px solid var(--line,#c7d0d9); border-radius:6px; background:var(--card,#fff); color:var(--ink); font-size:13px; cursor:pointer; }
   .wsz { display:block; text-align:center; font-style:normal; font-size:12px; font-weight:700; color:var(--ink); margin-top:1px; }
   .wchip { color:var(--ink); } .wsvg { display:block; }
   .wchip { position:relative; } .wchip.wq svg { color:var(--warn); } .wqm { position:absolute; right:-2px; top:-4px; background:var(--warn); color:#fff; border-radius:50%; width:15px; height:15px; font-size:11px; line-height:15px; text-align:center; }
@@ -654,10 +656,24 @@
     return { raw: raw, clean: clean, ok: true, code: dwg + '-' + sp, dwg: dwg, sp: sp };
   }
  
+  /* gợi ý mã trong danh mục khi gõ dở / gõ rút gọn (đặc biệt mã TRIM có dạng khác): khớp phần bất kỳ của mã đã bỏ dấu và chữ SP */
+  function suggestCodes(clean) {
+    if (!CAT || !clean || clean.length < 3) return { list: [], total: 0 };
+    var out = [], key = clean.replace(/SP/g, '');
+    Object.keys(CAT_IDX).forEach(function (ck) { if (ck.indexOf(clean) >= 0 || (key && ck.indexOf(key) >= 0)) out.push(CAT_IDX[ck]); });
+    return { list: out.slice(0, 12), total: out.length };
+  }
+  parsedInfo.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('.sgBtn') : null;
+    if (b) { codeInput.value = b.getAttribute('data-sg'); codeInput.dispatchEvent(new Event('input')); }
+  });
+ 
   function renderParsed(p) {
     if (!p.clean) { parsedInfo.innerHTML = ''; return; }
     if (!p.ok) {
-      parsedInfo.innerHTML = '<span style="color:var(--warn)">Chưa đủ/đúng định dạng (cần đúng: 3 số, 1–3 chữ, 5 số, 2 số, 2 số — liền nhau, không dấu; riêng mã TRIM thì gõ đủ, ví dụ 210-TRIM-D2101_N4-31-SP01). Đã nhập: ' + esc(p.clean) + '</span>';
+      var sg = suggestCodes(p.clean), hint = '<span style="color:var(--warn)">Chưa đủ/đúng định dạng. Mã thường: 3 số, 1–3 chữ, 5 số, 2 số, 2 số liền nhau (VD 123ABC310010501). Mã TRIM: gõ rút gọn như D3601N351 hoặc TRIMD3601N3 rồi chọn mã gợi ý. Đã nhập: ' + esc(p.clean) + '</span>';
+      if (sg.list.length) hint += '<div class="sgBox">Gợi ý' + (sg.total > sg.list.length ? ' (' + sg.total + ' mã, hiện ' + sg.list.length + ' mã đầu — gõ thêm để thu hẹp)' : ' (' + sg.total + ' mã)') + ':<div>' + sg.list.map(function (k) { return '<button type="button" class="sgBtn" data-sg="' + esc(k) + '">' + esc(k) + '</button>'; }).join('') + '</div></div>';
+      parsedInfo.innerHTML = hint;
       return;
     }
     parsedInfo.innerHTML = 'Mã chi tiết: <b>' + esc(p.code) + '</b> &nbsp;·&nbsp; DWG No: <b>' + esc(p.dwg) + '</b> &nbsp;·&nbsp; Số SP: <b>' + esc(p.sp) + '</b>';
