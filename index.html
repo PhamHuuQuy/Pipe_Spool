@@ -687,8 +687,8 @@
     if (!ci || (!ci.zone && !ci.uutien && !ci.mau)) return '';
     var h = '';
     if (ci.zone || ci.uutien) h += '<span class="lastTouch" style="color:var(--ink)">Zone: <b>' + esc(ci.zone || '—') + '</b> · Thứ tự ưu tiên giao hàng: <b>' + esc(ci.uutien || '—') + '</b></span>';
-    if (ci.sonYN === 'N') h += '<span class="lastTouch" style="color:var(--ink)">Sơn (theo Checklist): <b>Không sơn</b></span>';
-    else if (ci.mau || ci.hesm) h += '<span class="lastTouch" style="color:var(--ink)">Sơn (theo Checklist): <b>' + esc(ci.hesm || '—') + '</b> · màu <b>' + esc(ci.mau || '—') + '</b></span>';
+    if (ci.sonYN === 'N') h += '<span class="lastTouch" style="color:var(--ink)">Sơn (theo HD thi công sơn): <b>Không sơn</b></span>';
+    else if (ci.mau || ci.hesm) h += '<span class="lastTouch" style="color:var(--ink)">Sơn (theo HD thi công sơn): <b>' + esc(ci.hesm || '—') + '</b> · màu <b>' + esc(ci.mau || '—') + '</b></span>';
     return h;
   }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
