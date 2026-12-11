@@ -25,6 +25,7 @@
 - ORF-03 (776 tr.): f272438: đánh lại 174 trang (+9), thêm 210-PW-35037-31 (SP01-03, tr.523-525) và 210-PW-35038-31 (SP01-04, tr.527-530; chưa có mối hàn).
 - faa29b3: làm lại ảnh 24 spool có đổi EL/kích thước/revision.
 - TLF-01 (866 tr., 148 bản vẽ, 718 spool): cấu trúc + số trang không đổi, không sửa app. Chỉ 6 trang tổng quan đổi (tr.93, 99, 149, 165, 308, 549): thêm ghi chú Rev B 'GEARBOX ORIENTATION U' (BA-3653…BA-3663) và đánh lại số mối hàn/nhãn trên trang tổng quan; các trang spool không đổi. Chờ báo user.
+- TLF-02 (1787 tr. master; file mới 892-990 thiếu 1 trang = BD01 của 230-NG-23039-51, trang master 892; trang master > 892 nằm ở file mới trang-1): bản mới là Rev B. Đã sửa 230-NG-14015-51-SP04 (tr.420: 9.709 = 6000+3709) và SP05 (tr.421: 8.510 = 6000+2510); làm lại ảnh 27 spool có khoanh mây (tr.4,14,52,84,194,202,420,421,442,545,552,603,648,693,990,1144,1146,1154,1179,1190,1267,1330,1380,1564,1567,1573,1583). ~41 trang tổng quan thêm ghi chú GEARBOX ORIENTATION (BA-3xxx) và đánh lại số mối hàn. Chờ báo user: mối hàn trên các trang spool đổi số (vd tr.84 mối 09, tr.1144 mối 22, tr.1567 mối 12→18) cần đối chiếu cột mối hàn.
 
 ## Chờ user xác nhận (gộp báo cuối)
 ORF-01: DI-38002-71-SP07 (tr.50) BOM 0.185M vs cắt 65+100; D-SS002-31-SP01 (tr.28) 562 vs 585; IA vs PA (Excel ghi 11 bản vẽ 210-IA-33001-31…41 là PA; 41 spool app chưa có zone/ưu tiên); 14 spool mới chưa có mối hàn.
