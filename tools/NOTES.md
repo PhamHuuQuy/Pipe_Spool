@@ -1,0 +1,33 @@
+# Ghi chú làm việc – Pipe Spool app (cập nhật 11/12/2026)
+
+## Cấu trúc
+- spools.json: {pkgs:[...7 gói], items:{"<Contractor No>-SPxx":[pkgIdx, trang(str), mô tả, vật liệu, lưu chất, mối hàn, nghỉ, nối-đính, ảnh, cutlens, ghi chú sơn, sizeMap, zone, ưu tiên, màu, hệ sơn, paintFlag Y/N]}}
+- pkgs: 0 ORF-PACKAGE_01, 1 ORF-PACKAGE_02, 2 ORF-PACKAGE_03, 3 TLF-PACKAGE_01, 4 JETTY TRESTLE, 5 TLF-PACKAGE_02, 6 JETTY_OFF_MODULE
+- Ảnh: img/orf1, orf2, orf3, … (tên = mã spool.png). Hiện ~4494 spool.
+- Số trang = trang trong file tổng của gói (không phải trong file chia nhỏ).
+
+## Quy trình mỗi gói mới (user gửi file ≤100 trang, thứ tự ORF-01,02,03, TLF-01, TLF-02, JETTY TRESTLE, JETTY_OFF_MODULE)
+1. ext_pages.py: trích text từng trang (pdftotext raw + -layout) -> data.json (bản vẽ + SPxx theo trang). Quy tắc: mỗi bản vẽ = 1 trang tổng quan + 1 trang/spool theo thứ tự SP; số thật lấy ở khung tên CONTRACTOR NO.
+2. cmp_app_vs_pdf.py: so app với PDF (vật liệu, chiều dài, spool thêm/bớt, số trang).
+3. cmpold.py + pxd.py (so PDF cũ/mới: token EL, kích thước, và so pixel) -> tìm spool đổi cao độ/kích thước/chiều lắp dù vật tư không đổi. PDF cũ nằm trong uploads (…05-11-26…).
+4. mkimg.py: cắt ảnh bản vẽ (bỏ BOM, khung tên, legend); chạy lại cho spool có thay đổi.
+5. Chỉ sửa app khi bản vẽ rõ ràng; mâu thuẫn/không chắc -> KHÔNG đổi, ghi vào danh sách xác nhận. Commit có 2 dòng Co-Authored-By/Claude-Session.
+6. Sau khi xong TẤT CẢ gói: gửi 1 bản tổng hợp các điểm cần user xác nhận.
+
+## Quy tắc đã chốt
+- Spool chỉ có trong Excel mà chưa có bản vẽ PDF: KHÔNG nạp app. Bản vẽ là nguồn cho spool tồn tại/chiều dài; Excel (dbaa62af-ORF.xlsx, 3bfc177d-TLF.xlsx) là nguồn Zone + ưu tiên giao hàng; sơn theo Spec H025-ME-000-SPE-0014 + Coating Schedule, lệch Excel thì báo.
+- Phải kiểm tra thêm EL (cao độ) và chiều lắp (côn lệch tâm xoay lên/xuống…) – bản vẽ có thể đổi dù vật tư không đổi.
+- Báo cho user: mã spool + số trang (anh tra trên điện thoại). Trả lời tiếng Việt.
+
+## Đã làm
+- ORF-01 (726 tr.): commit 255f174: thêm 14 spool, đánh lại trang, sửa 3 chiều dài.
+- ORF-02 (934 tr.): số trang đã khớp, không đổi dữ liệu.
+- ORF-03 (776 tr.): f272438: đánh lại 174 trang (+9), thêm 210-PW-35037-31 (SP01-03, tr.523-525) và 210-PW-35038-31 (SP01-04, tr.527-530; chưa có mối hàn).
+- faa29b3: làm lại ảnh 24 spool có đổi EL/kích thước/revision.
+
+## Chờ user xác nhận (gộp báo cuối)
+ORF-01: DI-38002-71-SP07 (tr.50) BOM 0.185M vs cắt 65+100; D-SS002-31-SP01 (tr.28) 562 vs 585; IA vs PA (Excel ghi 11 bản vẽ 210-IA-33001-31…41 là PA; 41 spool app chưa có zone/ưu tiên); 14 spool mới chưa có mối hàn.
+ORF-02: 210-LNG-21004-39 (tr.55-57; trang 55 nhãn SP06 nhưng khung tên SP02); 210-NG-21014-39 (tổng quan có SP05, không trang riêng); 210-NG-21104-32 (SP05, SP06 không trang); 210-NG-21016-35 (nhãn chỉ SP01, SP03); 210-NG-22030-34 nhãn đảo (app theo khung tên – giữ); 210-NG-22012-31 (tr.806) chỉ hạng mục hiện trường, không nạp.
+ORF-03: 210-PW-35065-34 (Rev B: SP02 8.253M vs app 9194; SP03 nay 848; SP04 = spool 284 cũ + 794; SP04 chưa có; cút carbon vs Excel inox), 210-PW-35065-35 (Rev B: SP01 5.209M, SP02 7.798M, SP03 không còn; app tr.652-654 chưa đổi); 210-PA-33026-31 tổng quan có SP05 không trang; 35037-31-SP03 có thêm mặt bích SW không có trong Excel.
+Thay đổi EL: ORF-01 DI-38002/3/4/6-71/72 tăng +20 mm; PW-35065-34-SP01 EL 4530→3530 (đã làm lại ảnh). Hỏi user có muốn thêm cột EL vào app.
+Sơn (từ trước): (1) inox không sơn = bọc bảo ôn? (2) màu inox theo Excel (RAL 9010/7004) hay theo tiêu chuẩn (màu hãng)? (3) PW thép carbon: Excel (maker's, I-MT) vs Spec RAL 6024 CS-MT, nghĩa chữ "I"? (4) FG: Excel RAL 6014 (11 spool) vs RAL 9016; (5) màu TRIM "Update later"; (6) ống ≥10" nào bọc bảo ôn một phần. Bảo ôn: 3 spool Excel ghi nửa sơn nhưng bản vẽ không có dấu: 210-FG-21011-32-SP04 (p28), 210-NG-21036-31-SP04 (p264), 230-LNG-23064-52-SP01 (p197).
