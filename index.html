@@ -46,6 +46,17 @@
   .row { display:flex; gap:10px; }
   .row > * { flex:1; }
   button { font:inherit; border:0; border-radius:10px; padding:12px 14px; font-weight:600; cursor:pointer; }
+  .tiles { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:12px; }
+  .tile { display:flex; flex-direction:column; align-items:flex-start; gap:2px; min-height:84px; padding:12px; border:0; border-radius:14px; background:#e8eef5; color:var(--ink); text-align:left; box-shadow:0 2px 6px rgba(20,40,70,.12); cursor:pointer; }
+  .tile:active { transform:scale(.98); }
+  .tile .tIco { font-size:24px; line-height:1; }
+  .tile .tTxt { font-size:16px; font-weight:700; margin-top:4px; }
+  .tile .tSub { font-size:11.5px; opacity:.75; }
+  .tile:not(.tilePri) { align-items:center; text-align:center; min-height:92px; padding:10px 4px; }
+  .tile:not(.tilePri) .tTxt { font-size:13.5px; }
+  .tile:not(.tilePri) .tSub { display:none; }
+  .tile.tilePri { background:var(--pri); color:#fff; grid-column:1 / -1; min-height:92px; box-shadow:0 3px 10px rgba(31,111,235,.35); }
+  .tile.tilePri .tTxt { font-size:19px; }
   .btn-pri { background:var(--pri); color:#fff; }
   .btn-sec { background:#e6eaef; color:var(--ink); }
   .btn-ok { background:var(--ok); color:#fff; }
@@ -166,15 +177,12 @@
     </div>
     <div class="parsed" id="parsedInfo"></div>
  
-    <div class="row" style="margin-top:10px">
-      <!-- Tạm ẩn quét QR: bỏ thuộc tính hidden ở nút dưới để bật lại -->
-      <button class="btn-sec btn-sm" id="btnCam" hidden>🎥 Quét QR bằng camera</button>
-      <button class="btn-pri btn-sm" id="btnVatTu">📦 Tra vật tư</button>
-      <button class="btn-sec btn-sm" id="btnLoad">Tra cứu mã này</button>
-    </div>
-    <div class="row" style="margin-top:8px">
-      <button class="btn-sec btn-sm" id="btnPaintTable">📖 Bảng mã màu sơn</button>
-      <button class="btn-sec btn-sm" id="btnInfoFind">🔎 Tra thông tin theo mô tả</button>
+    <button class="btn-sec btn-sm" id="btnCam" hidden>🎥 Quét QR bằng camera</button><!-- Tạm ẩn quét QR: bỏ thuộc tính hidden để bật lại -->
+    <div class="tiles">
+      <button class="tile tilePri" id="btnLoad" type="button"><span class="tIco">🔍</span><span class="tTxt">Tra cứu mã</span><span class="tSub">Nhập mã ở ô trên rồi bấm</span></button>
+      <button class="tile" id="btnVatTu" type="button"><span class="tIco">📦</span><span class="tTxt">Tra vật tư</span><span class="tSub">Theo loại, size, schedule</span></button>
+      <button class="tile" id="btnInfoFind" type="button"><span class="tIco">🔎</span><span class="tTxt">Tra theo mô tả</span><span class="tSub">Tìm spool theo nội dung</span></button>
+      <button class="tile" id="btnPaintTable" type="button"><span class="tIco">🎨</span><span class="tTxt">Mã màu sơn</span><span class="tSub">Theo mã lưu chất</span></button>
     </div>
     <div class="cam" id="camBox">
       <video id="video" playsinline muted></video>
