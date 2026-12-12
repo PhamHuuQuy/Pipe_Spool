@@ -1293,7 +1293,7 @@
   }
   document.getElementById('btnVatTu').onclick = function () {
     vtOverlay.classList.add('show');
-    if (!vtData) fetch('vattu.json').then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(function (j) { vtData = j; vtFillFilters(); vtRender(); })
+    if (!vtData) fetch('vattu.json?v=20261212c', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(function (j) { vtData = j; vtFillFilters(); vtRender(); })
       .catch(function () { document.getElementById('vtWrap').textContent = 'Không tải được dữ liệu vật tư (vattu.json).'; });
     vtRender();
   };
