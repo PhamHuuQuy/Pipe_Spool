@@ -260,7 +260,7 @@
  
 <div class="overlay" id="paintOverlay">
   <div class="modal">
-    <div class="modalTop"><h3>📖 Bảng mã màu sơn (theo Commodity)</h3><button class="closeX" id="closePaintTable">✕</button></div>
+    <div class="modalTop"><h3>📖 Bảng mã màu sơn (theo mã lưu chất)</h3><button class="closeX" id="closePaintTable">✕</button></div>
     <div style="font-size:12.5px; color:var(--mute); margin-bottom:8px;">Tra nhanh: mã lưu chất (Commodity, cột J bạn hay dùng) ứng với màu sơn nào.</div>
     <div class="tableScroll" id="paintTableWrap"></div>
   </div>
@@ -340,20 +340,20 @@
      Mã lưu chất (Commodity, cột J) -> Màu sơn + Ghi chú. Dùng để: (1) tự suy ra Finish Color
      cho từng chi tiết theo Commodity, (2) hiện trong nút "📖 Bảng mã màu sơn" để tra nhanh. */
   var BANG_MAU_SON = [
-    { code: 'NG',   color: 'Traffic White (RAL 9016)',  note: 'Natural Gas' },
-    { code: 'LNG',  color: 'Traffic White (RAL 9016)',  note: 'Liquefied Natural Gas' },
-    { code: 'IA',   color: 'Light Blue (RAL 5012)',     note: 'Instrument Air' },
-    { code: 'PA',   color: 'Light Blue (RAL 5012)',     note: 'Plant Air' },
-    { code: 'NI',   color: 'Agate Grey (RAL 7038)',     note: 'Nitrogen' },
-    { code: 'PW',   color: 'Traffic Green (RAL 6024)',  note: 'Potable Water — theo Spec Appendix-B, không có trong Coating Schedule' },
-    { code: 'FG',   color: 'Traffic White (RAL 9016)',  note: 'Fuel Gas (class 1C1) — theo Coating Schedule' },
-    { code: 'GW',   color: 'Signal Violet (RAL 4008)',  note: 'Glycol Water — đã xác nhận RAL 4008' },
-    { code: 'DI',   color: 'Signal Brown (RAL 8002)',   note: 'Diesel Oil' },
-    { code: 'LO',   color: 'Signal Brown (RAL 8002)',   note: 'Lube Oil' },
-    { code: 'FW',   color: 'Flame Red (RAL 3000)',      note: 'Fire Water' },
-    { code: 'D',    color: 'Theo đường ống chính',      note: 'Drain: cùng màu đường ống tương ứng (spool D hiện đều là inox)' },
-    { code: 'TRIM', color: 'Chưa quy định',              note: 'Trim: Coating Schedule ghi "Update later"' },
-    { code: 'INOX', color: "Maker's Standard (Grey)",  note: 'Thép không gỉ: hệ TBC Hi-Pon 300 CUI; bọc nhiệt <50°C không sơn (Spec 3.4.1)' }
+    { code: 'NG',   color: 'Traffic White (RAL 9016)',  show: 'Traffic White (RAL 9016) - thép carbon; RAL 9010 - inox', note: 'Natural Gas' },
+    { code: 'LNG',  color: 'Traffic White (RAL 9016)',  show: 'Traffic White (RAL 9016) - thép carbon; RAL 9010 - inox', note: 'Liquefied Natural Gas' },
+    { code: 'IA',   color: 'Light Blue (RAL 5012)',     show: 'Light Blue (RAL 5012)', note: 'Instrument Air' },
+    { code: 'PA',   color: 'Light Blue (RAL 5012)',     show: 'Light Blue (RAL 5012)', note: 'Plant Air' },
+    { code: 'NI',   color: 'Agate Grey (RAL 7038)',     show: 'Agate Grey (RAL 7038) - thép carbon; RAL 7004 - inox', note: 'Nitrogen' },
+    { code: 'PW',   color: "As per maker's",            show: "As per maker's (I-MT, xám của nhà sản xuất)", note: 'Potable Water - Word: I-MT màu nhà sản xuất (có bảo ôn). Spec Appendix-B ghi Traffic Green RAL 6024 nhưng KHÔNG có trong Coating Schedule' },
+    { code: 'FG',   color: 'Traffic White (RAL 9016)',  show: 'Traffic White (RAL 9016) - thép carbon; RAL 9010 - inox', note: 'Fuel Gas (class 1C1) - theo Coating Schedule và Word' },
+    { code: 'GW',   color: 'Signal Violet (RAL 4008)',  show: 'Signal Violet (RAL 4008)', note: 'Glycol Water - đã xác nhận theo Word: RAL 4008' },
+    { code: 'DI',   color: 'Signal Brown (RAL 8002)',   show: 'Signal Brown (RAL 8002)', note: 'Diesel Oil' },
+    { code: 'LO',   color: 'Signal Brown (RAL 8002)',   show: 'Signal Brown (RAL 8002)', note: 'Lube Oil - inox: TBC RAL 8002 sơn 2 lớp (theo Gas Entec)' },
+    { code: 'FW',   color: 'Flame Red (RAL 3000)',      show: 'Flame Red (RAL 3000)', note: 'Fire Water' },
+    { code: 'D',    color: 'Theo đường ống chính',      show: 'Traffic White (RAL 9016) - thép carbon; RAL 9010 - inox', note: 'Drain - theo Word' },
+    { code: 'TRIM', color: 'Chưa quy định',             show: 'RAL 9016 (thép carbon) / RAL 9010 (inox)', note: 'Trim - theo cột Paint của Excel' },
+    { code: 'INOX', color: "Maker's Standard (Grey)",  show: '', note: 'Thép không gỉ: hệ TBC Hi-Pon 300 CUI; bọc nhiệt <50°C không sơn (Spec 3.4.1)' }
   ];
   var BANG_MAU_SON_MAP = {}; BANG_MAU_SON.forEach(function (r) { BANG_MAU_SON_MAP[r.code] = r; });
   function isInox(material) { return /inox/i.test(String(material || '')); }
@@ -1185,7 +1185,8 @@
   function renderPaintTable() {
     var html = '<table><tr><th>Màu</th><th>Mã lưu chất</th><th>Tên màu</th><th>Ghi chú</th></tr>';
     BANG_MAU_SON.forEach(function (r) {
-      html += '<tr><td>' + swatchHtml(r.color, true) + '</td><td><b>' + esc(r.code) + '</b></td><td>' + esc(r.color) + '</td><td>' + esc(r.note) + '</td></tr>';
+      if (r.code === 'INOX') return;
+      html += '<tr><td>' + swatchHtml(r.color === 'Theo đường ống chính' || r.color === 'Chưa quy định' ? r.show : r.color, true) + '</td><td><b>' + esc(r.code) + '</b></td><td>' + esc(r.show || r.color) + '</td><td>' + esc(r.note) + '</td></tr>';
     });
     html += '</table>';
     document.getElementById('paintTableWrap').innerHTML = html;
