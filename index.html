@@ -137,6 +137,7 @@
   .ifNav button { flex:1; }
   .ifNav[hidden], .ifList[hidden], .ifPrev[hidden] { display:none; }
 </style>
+<style>.vtList{display:flex;flex-direction:column;gap:6px}.vtItem{background:#fff;border:1px solid #e1e7ee;border-radius:10px;padding:8px 10px;cursor:pointer}.vtDesc{font-size:13.5px;font-weight:600;word-break:break-word}.vtMeta{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;margin-top:4px;color:#44566a}.vtQty{color:#0b5ed7}.vtDr{margin-top:6px;padding:6px 8px;background:#f1f5f9;border-radius:8px;font-size:12px;word-break:break-word}#vtOverlay select,#vtOverlay input{flex:1 1 44%;min-width:0;max-width:100%}#vtQ{flex:1 1 100%!important}</style>
 </head>
 <body>
 <header>
@@ -1239,13 +1240,13 @@
       vtSizes(r[1]).forEach(function (s) { sz[s] = 1; });
     });
     var selT = document.getElementById('vtType'), selS = document.getElementById('vtSize'), oldT = selT.value, oldS = selS.value;
-    selT.innerHTML = '<option value="">Tất cả loại vật tư</option>' + Object.keys(ty).sort().map(function (k) { return '<option value="' + esc(k) + '">' + esc(k) + ' (' + ty[k] + ')</option>'; }).join('');
+    selT.innerHTML = '<option value="">Mọi loại vật tư</option>' + Object.keys(ty).sort().map(function (k) { return '<option value="' + esc(k) + '">' + esc(k) + ' (' + ty[k] + ')</option>'; }).join('');
     var ord = function (s) { var m = s.match(/^(\d+)\.(\d+)\/(\d+)$/); if (m) return +m[1] + m[2] / m[3]; m = s.match(/^(\d+)\/(\d+)$/); if (m) return m[1] / m[2]; var v = parseFloat(s); return isNaN(v) ? 999 : v; };
     var sl = Object.keys(sz).sort(function (a, b) { return ord(a) - ord(b); });
-    selS.innerHTML = '<option value="">Tất cả size</option>' + sl.map(function (k) { return '<option value="' + esc(k) + '">' + esc(k) + '"</option>'; }).join('');
+    selS.innerHTML = '<option value="">Mọi size</option>' + sl.map(function (k) { return '<option value="' + esc(k) + '">' + esc(k) + '"</option>'; }).join('');
     var selC = document.getElementById('vtSch'), oldC = selC.value, sc = {};
     rows.forEach(function (r) { vtSch(r[0]).forEach(function (t) { sc[t] = (sc[t] || 0) + 1; }); });
-    selC.innerHTML = '<option value="">Tất cả schedule / cấp áp lực</option>' + VT_SCH_ORDER.filter(function (k) { return sc[k]; }).map(function (k) { return '<option value="' + k + '">' + k + ' (' + sc[k] + ')</option>'; }).join('');
+    selC.innerHTML = '<option value="">Mọi schedule, CL</option>' + VT_SCH_ORDER.filter(function (k) { return sc[k]; }).map(function (k) { return '<option value="' + k + '">' + k + ' (' + sc[k] + ')</option>'; }).join('');
     selC.value = oldC;
     selT.value = oldT; selS.value = oldS;
     selT.style.display = vtMode === 'fit' ? '' : 'none';
@@ -1272,14 +1273,16 @@
       if (fC && vtSch(r[0]).indexOf(fC) < 0) continue;
       out.push({ i: i, r: r });
     }
-    var h = '<table><tr><th>Mô tả (theo bản vẽ)</th><th>Size</th><th>' + (vtMode === 'fit' ? 'Số lượng (cái)' : 'Chiều dài (m)') + '</th><th>Số bản vẽ</th></tr>';
+    var h = '<div class="vtList">';
     out.slice(0, 300).forEach(function (o) {
       var r = o.r, key = vtMode + o.i, open = vtOpen[key], dr = r[3] || [];
-      h += '<tr data-vt="' + key + '" style="cursor:pointer"><td>' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td><td><b>' + r[2] + '</b></td><td>' + dr.length + '</td></tr>';
-      if (open) h += '<tr><td colspan="4" style="background:#f5f8fb;font-size:12px"><b>Dùng ở ' + dr.length + ' bản vẽ:</b> ' + dr.map(function (d) { return esc(d[0]) + ' (' + d[1] + ')'; }).join(', ') + '</td></tr>';
+      h += '<div class="vtItem" data-vt="' + key + '"><div class="vtDesc">' + esc(r[0]) + '</div>' +
+        '<div class="vtMeta"><span>Size: <b>' + esc(r[1]) + '"</b></span><span class="vtQty">' + (vtMode === 'fit' ? 'SL theo bản vẽ: <b>' + r[2] + ' cái</b>' : 'Dài theo bản vẽ: <b>' + r[2] + ' m</b>') + '</span><span>' + dr.length + ' bản vẽ ' + (open ? '▲' : '▼') + '</span></div>';
+      if (open) h += '<div class="vtDr"><b>Dùng ở ' + dr.length + ' bản vẽ:</b> ' + dr.map(function (d) { return esc(d[0]) + ' (' + d[1] + ')'; }).join(', ') + '</div>';
+      h += '</div>';
       tong += r[2] || 0;
     });
-    h += '</table>';
+    h += '</div>';
     if (out.length > 300) h += '<div style="padding:6px;font-size:12px">Hiện 300/' + out.length + ' dòng đầu, gõ thêm từ khóa để thu hẹp.</div>';
     wrap.innerHTML = out.length ? h : 'Không có dòng nào phù hợp.';
     document.getElementById('vtSum').textContent = out.length + ' dòng | Tổng ' + (vtMode === 'fit' ? 'số lượng: ' + tong + ' cái' : 'chiều dài: ' + Math.round(tong * 10) / 10 + ' m');
@@ -1304,7 +1307,7 @@
   document.getElementById('vtQ').oninput = vtRender;
   ['vtType', 'vtSize', 'vtMat', 'vtSch'].forEach(function (id) { document.getElementById(id).onchange = vtRender; });
   document.getElementById('vtWrap').addEventListener('click', function (e) {
-    var tr = e.target.closest('tr[data-vt]'); if (!tr) return;
+    var tr = e.target.closest('[data-vt]'); if (!tr) return;
     var k = tr.getAttribute('data-vt'); vtOpen[k] = !vtOpen[k]; vtRender();
   });
 
