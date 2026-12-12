@@ -267,11 +267,13 @@
 <div class="overlay" id="vtOverlay">
   <div class="modal" style="max-width:1000px">
     <div class="modalTop"><h3>📦 Tra vật tư: theo bản vẽ và khách hàng cấp</h3><button class="closeX" id="closeVt">✕</button></div>
-    <div style="font-size:12.5px; color:var(--mute); margin-bottom:8px;">Gõ loại vật tư hoặc size (VD: <b>elbow 2</b>, <b>flange 150 8</b>, <b>S40</b>, <b>1/2</b>). Bấm vào một dòng để xem các bản vẽ dùng vật tư đó.</div>
+    <div style="font-size:12.5px; color:var(--mute); margin-bottom:8px;">Chọn loại vật tư, size, vật liệu ở các ô bên dưới, hoặc gõ từ khóa (VD: <b>bích 8</b>, <b>cút 45 2</b>, <b>tê</b>, <b>S40</b>, <b>1/2</b>). Bấm vào một dòng để xem các bản vẽ dùng vật tư đó.</div>
     <div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:8px">
       <button class="btn-pri btn-sm" id="vtTabFit">Fitting</button>
       <button class="btn-sec btn-sm" id="vtTabPipe">Ống</button>
-      <input type="text" id="vtQ" placeholder="Tìm theo mô tả hoặc size..." style="flex:1;min-width:160px">
+      <input type="text" id="vtQ" placeholder="Tìm: bích, cút 45, tê, côn..." style="flex:1;min-width:160px">
+      <select id="vtType"></select><select id="vtSize"></select><select id="vtMat"><option value="">Thép + Inox</option><option value="Thép carbon">Thép carbon</option><option value="Inox">Inox</option></select>
+
       <select id="vtSt"><option value="">Tất cả</option><option value="thieu">Thiếu / chưa cấp</option><option value="du">KH cấp dư</option><option value="khop">Khớp</option><option value="khong">Không có trên bản vẽ</option></select>
     </div>
     <div id="vtSum" style="font-size:12.5px;margin-bottom:6px"></div>
@@ -1202,17 +1204,73 @@
     return 'khop';
   }
   function vtNorm(t) { return String(t || '').toLowerCase(); }
+  var VT_SYN = { 'bích': 'flange', 'bich': 'flange', 'cút': 'elbow', 'cút': 'elbow', 'cut': 'elbow', 'tê': 'tee', 'te': 'tee', 'côn': 'reducer', 'con': 'reducer', 'nắp': 'cap', 'nap': 'cap', 'khớp': 'coupling', 'nối': 'coupling', 'mù': 'blind', 'mu': 'blind', 'ren': 'thrd', 'ống': 'pipe', 'ong': 'pipe' };
+  function vtType(d) {
+    d = String(d || '').toUpperCase();
+    if (/^3D BEND/.test(d)) return 'Cút uốn 3D';
+    if (/^45 ELBOW/.test(d)) return 'Cút 45°';
+    if (/^90 ELBOW/.test(d)) return 'Cút 90°';
+    if (/^RED\.TEE/.test(d)) return 'Tê giảm';
+    if (/^TEE/.test(d)) return 'Tê đều';
+    if (/^ECC\.REDUCER/.test(d)) return 'Côn lệch tâm';
+    if (/^CON\.REDUCER/.test(d)) return 'Côn đồng tâm';
+    if (/SWAGE/.test(d)) return 'Côn swage';
+    if (/^WN FLANGE/.test(d)) return 'Mặt bích WN (cổ hàn)';
+    if (/^BLIND FLANGE/.test(d)) return 'Mặt bích mù (Blind)';
+    if (/^SW FLANGE/.test(d)) return 'Mặt bích SW (hàn socket)';
+    if (/^SLIP|^LJ|FLANGE/.test(d) && !/FLANGEOLET/.test(d)) return 'Mặt bích khác';
+    if (/SPECTACLE|SPACER/.test(d)) return 'Spectacle blind / Spacer';
+    if (/^WELDOLET/.test(d)) return 'Weldolet';
+    if (/^SOCKOLET/.test(d)) return 'Sockolet';
+    if (/^FLANGEOLET/.test(d)) return 'Flangeolet';
+    if (/WELDING BOSS/.test(d)) return 'Welding boss';
+    if (/^CAP/.test(d)) return 'Nắp bịt (Cap)';
+    if (/COUPLING/.test(d)) return 'Khớp nối (Coupling)';
+    if (/^NIPPLE/.test(d)) return 'Nipple';
+    if (/^PLUG/.test(d)) return 'Plug';
+    if (/^UNION/.test(d)) return 'Union';
+    return 'Khác';
+  }
+  function vtMat(d) {
+    d = String(d || '').toUpperCase();
+    if (/A403|A182|F316|A312|A358|316|304/.test(d)) return 'Inox';
+    return 'Thép carbon';
+  }
+  function vtSizes(sz) { return vtNorm(sz).split(/\s*x\s*/).map(function (x) { return x.trim(); }); }
+  function vtFillFilters() {
+    var rows = vtMode === 'fit' ? vtData.fit : vtData.pipe, ty = {}, sz = {};
+    rows.forEach(function (r) {
+      if (vtMode === 'fit') ty[vtType(r[0])] = (ty[vtType(r[0])] || 0) + 1;
+      vtSizes(r[1]).forEach(function (s) { sz[s] = 1; });
+    });
+    var selT = document.getElementById('vtType'), selS = document.getElementById('vtSize'), oldT = selT.value, oldS = selS.value;
+    selT.innerHTML = '<option value="">Tất cả loại vật tư</option>' + Object.keys(ty).sort().map(function (k) { return '<option value="' + esc(k) + '">' + esc(k) + ' (' + ty[k] + ')</option>'; }).join('');
+    var ord = function (s) { var m = s.match(/^(\d+)\.(\d+)\/(\d+)$/); if (m) return +m[1] + m[2] / m[3]; m = s.match(/^(\d+)\/(\d+)$/); if (m) return m[1] / m[2]; var v = parseFloat(s); return isNaN(v) ? 999 : v; };
+    var sl = Object.keys(sz).sort(function (a, b) { return ord(a) - ord(b); });
+    selS.innerHTML = '<option value="">Tất cả size</option>' + sl.map(function (k) { return '<option value="' + esc(k) + '">' + esc(k) + '"</option>'; }).join('');
+    selT.value = oldT; selS.value = oldS;
+    selT.style.display = vtMode === 'fit' ? '' : 'none';
+    document.getElementById('vtMat').style.display = vtMode === 'fit' ? '' : 'none';
+  }
   function vtRender() {
     var wrap = document.getElementById('vtWrap');
     if (!vtData) { wrap.innerHTML = 'Đang tải dữ liệu vật tư...'; return; }
-    var q = vtNorm(document.getElementById('vtQ').value).split(/\s+/).filter(Boolean), st = document.getElementById('vtSt').value;
+    var q = vtNorm(document.getElementById('vtQ').value).split(/\s+/).filter(Boolean).map(function (w) { return VT_SYN[w] || w; });
+    var st = document.getElementById('vtSt').value, fT = document.getElementById('vtType').value, fS = document.getElementById('vtSize').value, fM = document.getElementById('vtMat').value;
     var rows = vtMode === 'fit' ? vtData.fit : vtData.pipe, out = [], tong = { bv: 0, kh: 0 }, i, r, stat;
     for (i = 0; i < rows.length; i++) {
       r = rows[i];
-      var text = vtNorm(r[0]), sizes = vtNorm(r[1]).split(/\s*x\s*|\s+/);
-      if (q.some(function (w) { return /^[0-9][0-9.\/]{0,4}$/.test(w) && w.length <= 5 && w.indexOf('0') !== 0 && !/^(150|300|600|900|1500|2500|3000)$/.test(w) ? sizes.indexOf(w) < 0 && text.indexOf(' ' + w) < 0 : text.indexOf(w) < 0; })) continue;
-      stat = vtMode === 'fit' ? vtStatus(r[5]) : vtStatus(r[6].indexOf('Thiếu') === 0 ? 'Thiếu' : (r[6].indexOf('dư') >= 0 ? 'dư' : 'Đủ'));
-      if (st === 'khop' && vtMode === 'pipe' && stat === 'du') stat = 'khop';
+      var text = ' ' + vtNorm(r[0]), sizes = vtSizes(r[1]);
+      if (q.some(function (w) {
+        if (/^[0-9][0-9.\/]{0,4}$/.test(w) && !/^(150|300|600|900|1500|2500|3000)$/.test(w)) return sizes.indexOf(w) < 0 && text.indexOf(' ' + w) < 0;
+        return text.indexOf(w) < 0;
+      })) continue;
+      if (vtMode === 'fit') {
+        if (fT && vtType(r[0]) !== fT) continue;
+        if (fM && vtMat(r[0]) !== fM) continue;
+      }
+      if (fS && sizes.indexOf(fS) < 0) continue;
+      stat = vtMode === 'fit' ? vtStatus(r[5]) : (r[6].indexOf('Thiếu') === 0 ? 'thieu' : (r[6].indexOf('dư') >= 0 ? 'du' : 'khop'));
       if (st && stat !== st) continue;
       out.push({ i: i, r: r, stat: stat });
     }
@@ -1238,18 +1296,18 @@
     h += '</table>';
     if (out.length > 300) h += '<div style="padding:6px;font-size:12px">Hiện 300/' + out.length + ' dòng đầu, gõ thêm từ khóa để thu hẹp.</div>';
     wrap.innerHTML = out.length ? h : 'Không có dòng nào phù hợp.';
-    var sum = document.getElementById('vtSum');
-    sum.textContent = out.length + ' dòng' + (vtMode === 'fit' ? ' | Tổng SL bản vẽ: ' + tong.bv + ' | Tổng SL KH cấp: ' + tong.kh : '');
+    document.getElementById('vtSum').textContent = out.length + ' dòng' + (vtMode === 'fit' ? ' | Tổng SL bản vẽ: ' + tong.bv + ' | Tổng SL KH cấp: ' + tong.kh : '');
   }
   function vtSetMode(m) {
     vtMode = m;
     document.getElementById('vtTabFit').className = m === 'fit' ? 'btn-pri btn-sm' : 'btn-sec btn-sm';
     document.getElementById('vtTabPipe').className = m === 'pipe' ? 'btn-pri btn-sm' : 'btn-sec btn-sm';
+    if (vtData) vtFillFilters();
     vtRender();
   }
   document.getElementById('btnVatTu').onclick = function () {
     vtOverlay.classList.add('show');
-    if (!vtData) fetch('vattu.json').then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(function (j) { vtData = j; vtRender(); })
+    if (!vtData) fetch('vattu.json').then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(function (j) { vtData = j; vtFillFilters(); vtRender(); })
       .catch(function () { document.getElementById('vtWrap').textContent = 'Không tải được dữ liệu vật tư (vattu.json).'; });
     vtRender();
   };
@@ -1259,6 +1317,7 @@
   document.getElementById('vtTabPipe').onclick = function () { vtSetMode('pipe'); };
   document.getElementById('vtQ').oninput = vtRender;
   document.getElementById('vtSt').onchange = vtRender;
+  ['vtType', 'vtSize', 'vtMat'].forEach(function (id) { document.getElementById(id).onchange = vtRender; });
   document.getElementById('vtWrap').addEventListener('click', function (e) {
     var tr = e.target.closest('tr[data-vt]'); if (!tr) return;
     var k = tr.getAttribute('data-vt'); vtOpen[k] = !vtOpen[k]; vtRender();
