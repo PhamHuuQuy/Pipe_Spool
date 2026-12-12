@@ -160,7 +160,7 @@
   <div class="card">
     <h3>1. Nhập / quét mã chi tiết</h3>
     <label for="codeInput">Chỉ cần nhập số và chữ liền nhau theo đúng thứ tự (không cần gõ dấu "-" hay "SP"), hệ thống sẽ tự chèn: 3 số – 1/2/3 chữ – 5 số – 2 số – rồi tự ghép "-SP" + 2 số cuối</label>
-    <div class="inputWrap hasMic">
+    <div class="inputWrap">
       <input type="text" id="codeInput" placeholder="VD: 123ABC310010501" autocapitalize="characters">
       <button class="clearBtn" id="btnClear" type="button" title="Xóa nội dung">✕</button>
     </div>
@@ -186,7 +186,7 @@
   <div class="card ifCard" id="infoFindCard" hidden>
     <h3>🔎 Tra thông tin theo mô tả (khi mã bị mờ / không đầy đủ)</h3>
     <label for="ifInput">Nhập các từ khóa cách nhau bằng dấu cách, ví dụ: <i>3" 2 mặt bích 210-DI</i> hoặc <i>cút 90 4" inox</i>. Mọi từ khóa đều phải khớp. Tổng chiều dài ghi số, ví dụ <i>3" 2 mặt bích 630</i> (tìm theo kích thước trên bản vẽ, sai số khoảng ±2%). Mã bị mờ có thể dùng ? (1 ký tự) hoặc * (nhiều ký tự), ví dụ <i>210-DI-380??-71</i>.</label>
-    <div class="inputWrap hasMic">
+    <div class="inputWrap">
       <input type="text" id="ifInput" placeholder='VD: 3" 2 mặt bích 210-DI' autocapitalize="off">
       <button class="clearBtn" id="ifClear" type="button" title="Xóa nội dung">✕</button>
     </div>
@@ -751,8 +751,9 @@
         try { rec.start(); } catch (e) { rec = null; }
       };
     }
-    attach(codeInput, function (t) { codeInput.value = window.voiceToCode(t); codeInput.dispatchEvent(new Event('input')); });
-    attach(document.getElementById('ifInput'), function (t) { var i = document.getElementById('ifInput'); i.value = t.replace(/[.。]$/, ''); i.dispatchEvent(new Event('input')); document.getElementById('ifGo').click(); });
+    var VOICE_ON = false;   // Tạm tắt nhập bằng giọng nói (nhận chữ chưa chuẩn). Đặt true để bật lại.
+    if (VOICE_ON) attach(codeInput, function (t) { codeInput.value = window.voiceToCode(t); codeInput.dispatchEvent(new Event('input')); });
+    if (VOICE_ON) attach(document.getElementById('ifInput'), function (t) { var i = document.getElementById('ifInput'); i.value = t.replace(/[.。]$/, ''); i.dispatchEvent(new Event('input')); document.getElementById('ifGo').click(); });
   })();
 
   function buildStageList() {
