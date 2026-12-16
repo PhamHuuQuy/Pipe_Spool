@@ -710,7 +710,32 @@
       parsedInfo.innerHTML = hint;
       return;
     }
-    parsedInfo.innerHTML = 'Mã chi tiết: <b>' + esc(p.code) + '</b> &nbsp;·&nbsp; DWG No: <b>' + esc(p.dwg) + '</b> &nbsp;·&nbsp; Số SP: <b>' + esc(p.sp) + '</b>';
+    var base = 'Mã chi tiết: <b>' + esc(p.code) + '</b> &nbsp;·&nbsp; DWG No: <b>' + esc(p.dwg) + '</b> &nbsp;·&nbsp; Số SP: <b>' + esc(p.sp) + '</b>';
+    if (CAT && !CAT.items[p.code]) {   // đúng định dạng nhưng không có trong bản vẽ -> gợi ý các mã gần giống (gõ sai 1-2 ký tự)
+      var sim = similarCodes(p.clean);
+      base += '<div style="color:var(--warn);margin-top:4px">Mã này <b>không có</b> trong các gói bản vẽ.' + (sim.length ? ' Có phải ý Anh là:' : '') + '</div>';
+      if (sim.length) base += '<div class="sgBox"><div>' + sim.map(function (k) { return '<button type="button" class="sgBtn" data-sg="' + esc(k) + '">' + esc(k) + '</button>'; }).join('') + '</div></div>';
+    }
+    parsedInfo.innerHTML = base;
+  }
+  /* mã gần giống: khoảng cách chỉnh sửa (Levenshtein) <= 2 trên chuỗi đã bỏ dấu và chữ SP; gần nhất xếp trước */
+  function lev(a, b, max) {
+    if (Math.abs(a.length - b.length) > max) return max + 1;
+    var prev = [], cur, i, j;
+    for (j = 0; j <= b.length; j++) prev[j] = j;
+    for (i = 1; i <= a.length; i++) {
+      cur = [i]; var rowMin = i;
+      for (j = 1; j <= b.length; j++) { cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a.charAt(i - 1) === b.charAt(j - 1) ? 0 : 1)); if (cur[j] < rowMin) rowMin = cur[j]; }
+      if (rowMin > max) return max + 1;
+      prev = cur;
+    }
+    return prev[b.length];
+  }
+  function similarCodes(clean) {
+    var out = [];
+    Object.keys(CAT_IDX).forEach(function (ck) { var d = lev(clean, ck, 2); if (d <= 2) out.push({ k: CAT_IDX[ck], d: d }); });
+    out.sort(function (x, y) { return (x.d - y.d) || (x.k < y.k ? -1 : 1); });
+    return out.slice(0, 12).map(function (o) { return o.k; });
   }
  
   function giaoSonHtml(ci) {
