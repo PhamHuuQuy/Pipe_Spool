@@ -58,3 +58,9 @@ Sơn (từ trước): (1) inox không sơn = bọc bảo ôn? (2) màu inox theo
 - 11/12 14:55 (Quy-san xác nhận): 3 spool FG inox 210-FG-21011-31-SP01..03 -> TBC RAL 9010 có sơn; 210-TRIM-E2101A_S3/S4-31-SP01 -> CS-MT RAL 9016; 5 spool LO inox giữ RAL 8002 sơn 2 lớp theo Gas Entec; 23 spool "chưa xác định sơn hay không" -> theo cột Paint của Excel (Yes = Sơn, '-' = Không sơn, 1 nửa cây = một nửa sơn). Nguyên tắc: nội dung cần xác nhận sơn/không sơn thì dựa Excel; Word không nói khác thì giữ theo Gas Entec.
 - 11/12 15:40 Bảo ôn: ký hiệu bảo ôn trên bản vẽ = nét đứt liên tục dọc ống + ô "INSUL" (loại PP/IC/H/N, kích thước đoạn bọc), CHỈ có trên trang BD01 (67 trang, ~55 bản vẽ), trang spool lẻ không có. Spec 3.4.1: inox bọc nhiệt vận hành <50°C không sơn; >50°C hoặc không bọc -> TBC. PP/H = nóng -> inox vẫn sơn TBC; IC = lạnh -> không sơn. "INSUL N" (741 ORF-02, 882 ORF-02) không giải thích được. Bảo ôn do đơn vị khác làm, Tamada không có quy cách bảo ôn.
 - Sửa ghi chú sơn theo Excel (cột Paint): 246 spool inox ghi "Không sơn (theo mã lưu chất)" nhưng Excel Yes -> "Sơn (theo Excel)" (+210-NG-21007-31-SP01 đổi sang TBC 9010 có sơn); 41 spool TRIM inox Excel '-' -> "Không sơn (theo Excel)". Giữ nguyên 8 spool ghi tay "Sơn" mà Excel No, 7 spool ghi tay "Không sơn" mà Excel Yes (ghi tay của Anh ưu tiên).
+
+## 21/12/2026 - Rev B từ phòng thiết kế
+- 210-IA-33001-31-SP05 (ORF-01 p434): kích thước 684 -> 648 (tổng cắt 1644 không đổi)
+- 210-LNG-21004-39-SP01 (ORF-02 p55): nhãn bản vẽ sửa SP06 -> SP01 (đã đóng ghi chú cũ), dữ liệu không đổi
+- 210-NG-21009-32-SP02 (ORF-02 p336): mối 08 F -> S (size 6" giả định theo ống chính)
+- 230-NG-22014-52-SP01 (TLF-02 p637): mối 03 và 06 S -> K
